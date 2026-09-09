@@ -27,6 +27,10 @@ OUT="$(mktemp -t gnark-bench.XXXXXX)"
 trap 'rm -f "$OUT"' EXIT
 
 echo "Running gnark-crypto secp256k1 MSM benchmarks (this takes ~1-2 minutes)..." >&2
+# Note: Go has no separate "release" mode -- `go test` always builds with full
+# optimizations + inlining by default. The explicit -gcflags='all=-N -l' opt-out
+# (which we do NOT pass) makes this same bench ~12x slower at n=64, confirming
+# that the numbers below are optimized.
 go test -run='^$' -bench='^BenchmarkMSMSizes$' -benchtime=2s -count=1 \
     ./ecc/secp256k1 | tee "$OUT" >&2
 
